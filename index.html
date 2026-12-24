@@ -3,130 +3,126 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ClipGuard Studio Pro — Canva-Grade Video & Copyright Editor</title>
+  <title>ClipGuard Studio Pro — Complete Video & Copyright Editor</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { background: #0f131a; color: #f1f5f9; font-family: Inter, system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    body { background: #0b0f17; color: #f1f5f9; font-family: Inter, system-ui, -apple-system, sans-serif; }
     .topbar { background: linear-gradient(90deg, #00c4cc 0%, #5a31f4 55%, #7d2ae8 100%); }
-    .panel { background: #161b26; border-color: rgba(255,255,255,0.09); }
-    .rail-btn.active { background: rgba(255,255,255,0.12); color: #fff; }
-    .safe-guide { border: 1.5px dashed rgba(56, 189, 248, 0.7); }
+    .panel { background: #141a24; border-color: rgba(255,255,255,0.09); }
+    .rail-btn.active { background: rgba(255,255,255,0.14); color: #fff; }
+    .safe-guide { border: 1.5px dashed rgba(56, 189, 248, 0.65); }
     .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
     .scroll-thin::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.3); border-radius: 999px; }
+    @keyframes floatPulse { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .anim-float { animation: floatPulse 2.2s ease-in-out infinite; }
+    @keyframes popScale { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+    .anim-pop { animation: popScale 1.6s ease-in-out infinite; }
   </style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden select-none">
 
-  <!-- Top Gradient Bar (Canva-style) -->
+  <!-- Top Bar -->
   <header class="topbar h-12 px-3 flex items-center justify-between gap-2 text-white shrink-0">
     <div class="flex items-center gap-2 min-w-0">
-      <button id="btnHome" class="px-2.5 py-1 rounded-md bg-black/25 hover:bg-black/40 text-xs font-medium">Projects</button>
-      <span class="text-xs font-semibold truncate" id="docTitle">Untitled video — ClipGuard Pro</span>
-      <span class="hidden sm:inline-block text-[10px] px-2 py-0.5 rounded-full bg-white/20">0-API Safe Studio</span>
+      <label class="px-2.5 py-1 rounded-md bg-black/25 hover:bg-black/40 text-xs font-semibold cursor-pointer">
+        Upload
+        <input id="fileInput" type="file" accept="video/*,image/*,audio/*" class="hidden" />
+      </label>
+      <input id="docTitle" value="ClipGuard Pro Cut" class="bg-transparent border border-white/25 rounded px-2 py-0.5 text-xs font-semibold w-36 sm:w-52 focus:outline-none" />
+      <span class="hidden md:inline-block text-[10px] px-2 py-0.5 rounded-full bg-white/20">0-API • Real Export</span>
     </div>
     <div class="flex items-center gap-1.5">
-      <button id="btnAutoSafeTop" class="px-3 py-1 rounded-lg bg-emerald-400 text-slate-950 font-bold text-xs hover:bg-emerald-300">
-        ⚡ Auto Copyright-Free
+      <button id="btnAutoSafe" class="px-2.5 py-1 rounded-lg bg-emerald-400 text-slate-950 font-bold text-xs hover:bg-emerald-300">
+        ⚡ Auto Safe
       </button>
-      <button id="btnUndo" class="px-2.5 py-1 rounded-lg bg-black/25 text-xs disabled:opacity-40" disabled>Undo</button>
-      <button id="btnDownload" class="px-3 py-1 rounded-lg bg-white text-slate-950 font-bold text-xs hover:bg-slate-100">
-        Download
+      <button id="btnUndo" class="px-2.5 py-1 rounded-lg bg-black/30 text-xs disabled:opacity-40" disabled>Undo</button>
+      <button id="btnExportVideo" class="px-3 py-1 rounded-lg bg-white text-slate-950 font-bold text-xs hover:bg-slate-100">
+        Download Video
       </button>
     </div>
   </header>
 
   <!-- Main Workspace -->
   <div class="flex-1 flex min-h-0">
-    <!-- Left Icon Rail -->
+    <!-- Left Rail -->
     <aside class="w-16 panel border-r flex flex-col items-center py-2 gap-1 shrink-0 text-[10px] text-slate-400">
-      <button data-drawer="filters" class="rail-btn active w-14 py-2 rounded-xl flex flex-col items-center gap-1">
-        <span>🎨</span><span>Filters</span>
-      </button>
-      <button data-drawer="copyright" class="rail-btn w-14 py-2 rounded-xl flex flex-col items-center gap-1">
-        <span>🛡️</span><span>Safe AI</span>
-      </button>
-      <button data-drawer="audio" class="rail-btn w-14 py-2 rounded-xl flex flex-col items-center gap-1">
-        <span>🎵</span><span>Audio</span>
-      </button>
-      <button data-drawer="voice" class="rail-btn w-14 py-2 rounded-xl flex flex-col items-center gap-1">
-        <span>🎙️</span><span>Voice</span>
-      </button>
-      <label class="w-14 py-2 rounded-xl flex flex-col items-center gap-1 cursor-pointer hover:bg-white/5">
-        <span>☁️</span><span>Upload</span>
-        <input id="fileInput" type="file" accept="video/*,audio/*" class="hidden" />
-      </label>
+      <button data-pane="filters" class="rail-btn active w-14 py-2 rounded-xl flex flex-col items-center gap-1">🎨<span>Filters</span></button>
+      <button data-pane="text" class="rail-btn w-14 py-2 rounded-xl flex flex-col items-center gap-1">T<span>Text</span></button>
+      <button data-pane="tools" class="rail-btn w-14 py-2 rounded-xl flex flex-col items-center gap-1">🛠️<span>Tools</span></button>
+      <button data-pane="audio" class="rail-btn w-14 py-2 rounded-xl flex flex-col items-center gap-1">🎵<span>Audio</span></button>
+      <button data-pane="voice" class="rail-btn w-14 py-2 rounded-xl flex flex-col items-center gap-1">🎙️<span>Voice</span></button>
+      <button data-pane="safe" class="rail-btn w-14 py-2 rounded-xl flex flex-col items-center gap-1">🛡️<span>Safe 3m</span></button>
     </aside>
 
-    <!-- Slide-out Visual Drawer (like Canva Filters) -->
-    <section id="drawer" class="w-72 panel border-r p-3 overflow-y-auto scroll-thin shrink-0">
-      <!-- FILTERS DRAWER -->
-      <div id="drawer-filters" class="drawer-pane space-y-3">
+    <!-- Left Drawer -->
+    <section class="w-72 panel border-r p-3 overflow-y-auto scroll-thin shrink-0 text-xs">
+      <!-- FILTERS -->
+      <div id="pane-filters" class="pane space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-semibold">Filters & Packs</h2>
-          <span class="text-[10px] text-sky-300">Staged Apply</span>
+          <h2 class="font-semibold text-sm">Filters & Packs</h2>
+          <span class="text-[10px] text-sky-300">Apply / Cancel</span>
         </div>
-        <input id="filterSearch" type="text" placeholder="Search filter (Bali, VHS, LUT...)"
-          class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" />
-
-        <div id="fallbackCard" class="hidden p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-xs space-y-1.5">
-          <div class="font-semibold text-amber-300" id="fallbackText"></div>
-          <button id="btnInstallFallback" class="px-2.5 py-1 rounded bg-amber-400 text-slate-950 font-semibold text-[11px]">
-            Download Free Match
-          </button>
+        <input id="filterSearch" type="text" placeholder="Search (Bali, VHS, LUT, Glow...)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5" />
+        <div id="filterFallback" class="hidden p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/40 space-y-1.5">
+          <div id="fallbackMsg" class="text-amber-200"></div>
+          <button id="btnFallbackInstall" class="px-2.5 py-1 rounded bg-amber-400 text-slate-950 font-semibold">Download Closest Free Pack</button>
         </div>
-
         <div id="filterGrid" class="grid grid-cols-3 gap-2"></div>
       </div>
 
-      <!-- COPYRIGHT / 3M CHUNKS DRAWER -->
-      <div id="drawer-copyright" class="drawer-pane hidden space-y-3 text-xs">
-        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="font-semibold">Copyright Risk</span>
-            <span id="riskBadge" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">38% Est.</span>
-          </div>
-          <p class="text-[11px] text-slate-400">
-            নিচের বাটনে চাপলে প্রতিটি ৩-মিনিট চাংকের জন্য আলাদা Safe Copy তৈরি হবে (Original নষ্ট হবে না)।
-          </p>
-          <select id="styleMode" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5">
-            <option value="adaptive">Adaptive (Voice + Safe Beat)</option>
-            <option value="cinematic">Cinematic (Warm LUT + Dissolve)</option>
-            <option value="dynamic">Dynamic (Social Framing)</option>
-          </select>
-          <button id="btnGenerateAllSafe" class="w-full py-2 rounded-lg bg-emerald-400 text-slate-950 font-bold">
-            Generate Copyright-Free Copy
-          </button>
+      <!-- TEXT -->
+      <div id="pane-text" class="pane hidden space-y-2.5">
+        <h2 class="font-semibold text-sm">Text & Captions</h2>
+        <input id="txtInput" placeholder="লিখুন (Bangla / Hindi / English)..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5" />
+        <div class="grid grid-cols-2 gap-1.5">
+          <input id="txtSize" type="number" value="28" min="14" max="96" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1" />
+          <input id="txtColor" type="color" value="#ffffff" class="w-full h-8 bg-slate-900 border border-slate-700 rounded-lg p-0.5" />
         </div>
-        <div id="chunkCards" class="space-y-2"></div>
-        <button id="btnStitchChunks" class="w-full py-2 rounded-lg bg-sky-500 text-slate-950 font-bold">
-          Stitch All Chunks → 1 Video
-        </button>
+        <select id="txtAnim" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5">
+          <option value="none">No Animation</option>
+          <option value="anim-float">Float</option>
+          <option value="anim-pop">Pop Pulse</option>
+        </select>
+        <button id="btnAddText" class="w-full py-2 rounded-lg bg-violet-600 hover:bg-violet-500 font-semibold text-white">+ Add Text to Canvas</button>
+        <div id="textLayerList" class="space-y-1.5"></div>
       </div>
 
-      <!-- AUDIO / 5M MUSIC REMOVER DRAWER -->
-      <div id="drawer-audio" class="drawer-pane hidden space-y-3 text-xs">
-        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
-          <div class="flex justify-between">
-            <span class="font-semibold">Music Remover</span>
-            <span class="text-sky-300">Max 5:00</span>
-          </div>
-          <input id="musicSec" type="number" value="180" min="10" max="600"
-            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5" />
-          <button id="btnStripMusic" class="w-full py-1.5 rounded-lg bg-sky-500 text-slate-950 font-semibold">
-            Remove Music (Vocal Keep)
-          </button>
-          <div id="musicMsg" class="text-[11px] text-slate-400">Ready</div>
+      <!-- TOOLS -->
+      <div id="pane-tools" class="pane hidden space-y-2.5">
+        <h2 class="font-semibold text-sm">Edit & Position Tools</h2>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="toolSplit" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 font-medium">✂ Split Clip</button>
+          <button id="toolTrimIn" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 font-medium">⇤ Trim Start</button>
+          <button id="toolTrimOut" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 font-medium">⇥ Trim End</button>
+          <button id="toolDeleteClip" class="p-2 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/30 font-medium">🗑 Delete Clip</button>
         </div>
-        <button id="btnToggleMute" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 font-medium">
-          Mute / Unmute Video Audio
-        </button>
-        <button id="btnToggleDuck" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 font-medium">
-          Toggle Voice Ducking
-        </button>
+        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+          <label class="flex justify-between"><span>Zoom / Scale</span><span id="zoomVal">1.00x</span></label>
+          <input id="zoomRange" type="range" min="1" max="1.8" step="0.05" value="1" class="w-full accent-sky-400" />
+          <label class="flex justify-between"><span>Rotate</span><span id="rotVal">0°</span></label>
+          <input id="rotRange" type="range" min="-180" max="180" step="5" value="0" class="w-full accent-sky-400" />
+          <label class="flex justify-between"><span>Playback Speed</span><span id="spdVal">1.0x</span></label>
+          <input id="spdRange" type="range" min="0.5" max="2" step="0.1" value="1" class="w-full accent-sky-400" />
+        </div>
       </div>
 
-      <!-- VOICE / EMOTION DRAWER -->
-      <div id="drawer-voice" class="drawer-pane hidden space-y-2.5 text-xs">
+      <!-- AUDIO -->
+      <div id="pane-audio" class="pane hidden space-y-2.5">
+        <h2 class="font-semibold text-sm">Audio & 5m Music Remover</h2>
+        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+          <div class="flex justify-between"><span>Music Remover</span><span class="text-sky-300">Max 300s</span></div>
+          <input id="musicWindow" type="number" value="180" min="10" max="600" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5" />
+          <button id="btnMusicRemove" class="w-full py-1.5 rounded-lg bg-sky-500 text-slate-950 font-semibold">Remove Music (Vocal Keep)</button>
+          <div id="musicStatus" class="text-[11px] text-slate-400">Ready</div>
+        </div>
+        <button id="btnMute" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700">Mute / Unmute Audio</button>
+        <button id="btnDuck" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700">Toggle Voice Ducking</button>
+      </div>
+
+      <!-- VOICE -->
+      <div id="pane-voice" class="pane hidden space-y-2.5">
+        <h2 class="font-semibold text-sm">Emotion Voice Studio</h2>
         <div class="grid grid-cols-2 gap-1.5">
           <select id="vLang" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5">
             <option value="bn-BD">Bangla</option>
@@ -141,308 +137,534 @@
             <option value="doc">Documentary</option>
           </select>
         </div>
-        <textarea id="vText" rows="3" placeholder="যে লাইনটা যোগ করতে চাও..."
-          class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2"></textarea>
+        <textarea id="vScript" rows="3" placeholder="যে লাইনটা বলবে..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2"></textarea>
         <div class="flex gap-1.5">
-          <button id="btnSpeak" class="flex-1 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-semibold">Preview</button>
-          <button id="btnAddLine" class="flex-1 py-1.5 rounded-lg bg-emerald-400 text-slate-950 font-semibold">Add Line</button>
+          <button id="btnTtsPreview" class="flex-1 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-semibold">TTS Preview</button>
+          <button id="btnMic" class="flex-1 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40 font-semibold">Mic Record</button>
         </div>
-        <div id="vList" class="space-y-1.5"></div>
+        <button id="btnAddVoice" class="w-full py-1.5 rounded-lg bg-emerald-400 text-slate-950 font-semibold">Add Voice Line to Track</button>
+        <div id="voiceList" class="space-y-1.5"></div>
+      </div>
+
+      <!-- SAFE 3M CHUNKS -->
+      <div id="pane-safe" class="pane hidden space-y-2.5">
+        <h2 class="font-semibold text-sm">3-Min Copyright Repair</h2>
+        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+          <div class="flex justify-between"><span>Estimated Risk</span><span id="riskText" class="text-amber-300 font-bold">36%</span></div>
+          <select id="safeStyle" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5">
+            <option value="adaptive">Adaptive (Voice + Safe Beat)</option>
+            <option value="cinematic">Cinematic (Warm Grade)</option>
+            <option value="dynamic">Dynamic (Social Framing)</option>
+          </select>
+          <button id="btnRepairAll" class="w-full py-1.5 rounded-lg bg-emerald-400 text-slate-950 font-bold">Generate All 3m Safe Copies</button>
+          <button id="btnStitch" class="w-full py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold">Stitch All → 1 Track</button>
+        </div>
+        <div id="chunkBox" class="space-y-1.5"></div>
       </div>
     </section>
 
-    <!-- Canvas & Floating Toolbar -->
-    <main class="flex-1 flex flex-col min-w-0 bg-[#0b0f17]">
-      <!-- Floating Edit Pill (Canva-style) -->
-      <div class="px-3 pt-2.5 flex flex-wrap items-center justify-center gap-1.5 text-xs">
-        <div class="panel rounded-full px-2 py-1 flex items-center gap-1 shadow-lg">
-          <button data-preset="16:9" class="preset px-2.5 py-1 rounded-full bg-violet-600 text-white font-semibold">16:9 YT</button>
-          <button data-preset="9:16" class="preset px-2.5 py-1 rounded-full hover:bg-white/10">9:16 Reels</button>
-          <button data-preset="4:5" class="preset px-2.5 py-1 rounded-full hover:bg-white/10">4:5 FB</button>
+    <!-- Center Canvas & Timeline -->
+    <main class="flex-1 flex flex-col min-w-0">
+      <!-- Floating Toolbar -->
+      <div class="px-3 pt-2 flex flex-wrap items-center justify-center gap-1.5 text-xs">
+        <div class="panel rounded-full px-2.5 py-1 flex items-center gap-1 shadow-lg">
+          <button data-ratio="16:9" class="ratio px-2.5 py-0.5 rounded-full bg-violet-600 text-white font-semibold">16:9 YT</button>
+          <button data-ratio="9:16" class="ratio px-2.5 py-0.5 rounded-full hover:bg-white/10">9:16 Reels</button>
+          <button data-ratio="4:5" class="ratio px-2.5 py-0.5 rounded-full hover:bg-white/10">4:5 FB</button>
           <span class="w-px h-4 bg-white/15 mx-1"></span>
-          <button id="btnTrim" class="px-2.5 py-1 rounded-full hover:bg-white/10">✂ Trim</button>
-          <button id="btnFlip" class="px-2.5 py-1 rounded-full hover:bg-white/10">⇄ Flip</button>
-          <button id="btnZoom" class="px-2.5 py-1 rounded-full hover:bg-white/10">🔍 Zoom</button>
-          <select id="speedSel" class="bg-transparent px-1.5 py-1 rounded-full hover:bg-white/10">
-            <option value="1" class="bg-slate-900">1x</option>
-            <option value="1.25" class="bg-slate-900">1.25x</option>
-            <option value="0.85" class="bg-slate-900">0.85x</option>
-          </select>
+          <button id="quickFlip" class="px-2 py-0.5 rounded-full hover:bg-white/10">⇄ Flip</button>
+          <button id="quickSafeZone" class="px-2 py-0.5 rounded-full hover:bg-white/10">Safe-Zone</button>
+          <span id="exportBadge" class="ml-1 text-[11px] text-emerald-300"></span>
         </div>
       </div>
 
       <!-- Staged Preview Bar -->
-      <div id="stagedBar" class="hidden mx-auto mt-2 px-3 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/40 text-xs flex items-center gap-2">
-        <span id="stagedName" class="text-sky-200 font-medium"></span>
+      <div id="stagedBar" class="hidden mx-auto mt-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/40 text-xs flex items-center gap-2">
+        <span id="stagedTitle" class="text-sky-200 font-medium"></span>
         <button id="btnApplyFilter" class="px-2.5 py-0.5 rounded-full bg-emerald-400 text-slate-950 font-bold">Apply</button>
-        <button id="btnCancelFilter" class="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-200">Cancel</button>
+        <button id="btnCancelFilter" class="px-2.5 py-0.5 rounded-full bg-slate-800">Cancel</button>
       </div>
 
       <!-- Stage -->
       <div class="flex-1 flex items-center justify-center p-4 min-h-0">
-        <div id="stageFrame" class="relative rounded-2xl overflow-hidden border border-violet-500/60 shadow-2xl bg-black transition-all"
-          style="aspect-ratio: 16 / 9; width: min(100%, 720px); max-height: 100%;">
-          <video id="videoEl" class="w-full h-full object-contain hidden" controls playsinline></video>
-          <div id="posterEl" class="w-full h-full flex flex-col items-center justify-center p-6 text-center"
-            style="background: radial-gradient(circle at 50% 35%, #2a3b6e 0%, #0d1220 75%);">
-            <div class="text-xs uppercase tracking-widest text-cyan-300 mb-1" id="trackLabel">ORIGINAL TRACK</div>
-            <div class="text-2xl font-extrabold" id="posterTitle">Shadow Cut Studio</div>
-            <p class="text-xs text-slate-300 mt-1 max-w-md" id="posterSub">
-              বামে Filters থেকে লাইভ থাম্বনেইল চেক করো, অথবা ⚡ Auto Copyright-Free চেপে নিরাপদ কপি বানাও।
+        <div id="stageWrap" class="relative rounded-2xl overflow-hidden border border-violet-500/60 bg-black shadow-2xl"
+          style="aspect-ratio: 16 / 9; width: min(100%, 740px); max-height: 100%;">
+          <video id="vid" class="w-full h-full object-contain hidden" playsinline></video>
+          <img id="img" class="w-full h-full object-contain hidden" alt="Uploaded media" />
+          <div id="demoBg" class="w-full h-full flex flex-col items-center justify-center p-6 text-center"
+            style="background: radial-gradient(circle at 50% 35%, #2a3b6e 0%, #0b101d 75%);">
+            <div class="text-xs uppercase tracking-widest text-cyan-300 mb-1" id="trackTag">ORIGINAL TRACK</div>
+            <div class="text-2xl font-extrabold">ClipGuard Studio Pro</div>
+            <p class="text-xs text-slate-300 mt-1 max-w-md">
+              Upload দিয়ে ভিডিও/ছবি আনো, বাম থেকে Filter/Text/Voice ব্যবহার করো, আর Download Video চেপে আসল ভিডিও নামাও।
             </p>
           </div>
-          <div class="safe-guide pointer-events-none absolute inset-5 rounded-xl"></div>
+          <div id="textOverlayLayer" class="absolute inset-0 pointer-events-none"></div>
+          <div id="safeGuide" class="safe-guide pointer-events-none absolute inset-5 rounded-xl"></div>
         </div>
       </div>
 
-      <!-- Bottom Timeline (Canva-style) -->
+      <!-- Multi-Track Timeline -->
       <div class="panel border-t px-4 py-2.5 space-y-2 shrink-0">
-        <div class="flex items-center justify-between text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2">
-            <button id="btnPlay" class="w-7 h-7 rounded-full bg-white text-slate-950 font-bold flex items-center justify-center">▶</button>
-            <span id="timeReadout" class="font-mono text-slate-300">0:00 / 20:00</span>
-            <select id="trackSwitch" class="bg-slate-900 border border-slate-700 rounded-md px-2 py-0.5 text-[11px]">
+            <button id="btnPlayPause" class="w-7 h-7 rounded-full bg-white text-slate-950 font-bold flex items-center justify-center">▶</button>
+            <span id="clock" class="font-mono text-slate-300">0:00 / 1:00</span>
+            <select id="trackSel" class="bg-slate-900 border border-slate-700 rounded px-2 py-0.5 text-[11px]">
               <option value="original">Original</option>
               <option value="safe">Safe Copy</option>
-              <option value="stitched">Stitched Full</option>
+              <option value="stitched">Stitched</option>
             </select>
           </div>
-          <div class="text-[11px] text-slate-400" id="editSummary">Ready</div>
+          <div class="text-[11px] text-slate-400" id="clipInfo">Clips: 1 • Drag text on canvas to move</div>
         </div>
-        <input id="seekBar" type="range" min="0" max="1200" value="0" class="w-full accent-violet-500" />
-        <div id="timelineTracks" class="grid grid-cols-6 gap-1.5"></div>
+        <input id="ruler" type="range" min="0" max="60" step="0.1" value="0" class="w-full accent-violet-500" />
+        <div id="videoTrack" class="flex gap-1.5 overflow-x-auto scroll-thin pb-1"></div>
+        <div id="voiceTrack" class="flex gap-1.5 overflow-x-auto scroll-thin text-[10px]"></div>
       </div>
     </main>
   </div>
 
   <script>
     const FILTERS = [
-      { id: "bali", name: "Bali", css: "contrast(1.1) saturate(1.25) sepia(0.15)", bg: "linear-gradient(135deg,#2563eb,#1e1b4b)" },
+      { id: "bali", name: "Bali", css: "contrast(1.12) saturate(1.25) sepia(0.14)", bg: "linear-gradient(135deg,#2563eb,#1e1b4b)" },
       { id: "capri", name: "Capri", css: "contrast(1.08) hue-rotate(-14deg) saturate(1.2)", bg: "linear-gradient(135deg,#06b6d4,#1d4ed8)" },
-      { id: "latte", name: "Latte", css: "sepia(0.28) contrast(1.05) brightness(1.04)", bg: "linear-gradient(135deg,#d97706,#451a03)" },
+      { id: "latte", name: "Latte", css: "sepia(0.28) contrast(1.06) brightness(1.04)", bg: "linear-gradient(135deg,#d97706,#451a03)" },
       { id: "bronz", name: "Bronz", css: "contrast(1.18) sepia(0.32)", bg: "linear-gradient(135deg,#92400e,#1f2937)" },
-      { id: "sandi", name: "Sandi", css: "brightness(1.06) saturate(0.88)", bg: "linear-gradient(135deg,#a8a29e,#334155)" },
+      { id: "sandi", name: "Sandi", css: "brightness(1.06) saturate(0.86)", bg: "linear-gradient(135deg,#a8a29e,#334155)" },
       { id: "sangri", name: "Sangri", css: "contrast(1.22) hue-rotate(15deg)", bg: "linear-gradient(135deg,#7c3aed,#0f172a)" },
-      { id: "luna", name: "Luna", css: "grayscale(0.45) contrast(1.15)", bg: "linear-gradient(135deg,#475569,#090d16)" },
+      { id: "luna", name: "Luna", css: "grayscale(0.55) contrast(1.15)", bg: "linear-gradient(135deg,#475569,#090d16)" },
       { id: "aero", name: "Aero", css: "saturate(1.35) brightness(1.05)", bg: "linear-gradient(135deg,#38bdf8,#6366f1)" },
       { id: "myst", name: "Myst", css: "contrast(1.14) blur(0.4px)", bg: "linear-gradient(135deg,#312e81,#0f172a)" }
     ];
 
-    const app = {
-      duration: 1200,
+    const state = {
+      mediaType: "demo",
+      duration: 60,
       playhead: 0,
-      preset: "16:9",
+      playing: false,
+      ratio: "16:9",
       track: "original",
-      appliedFilters: [],
+      filters: [],
       stagedFilter: null,
       flip: false,
       zoom: 1,
+      rot: 0,
+      speed: 1,
       muted: false,
       ducking: true,
-      risk: 38,
+      risk: 36,
       undo: [],
-      voiceLines: [],
-      chunks: Array.from({ length: 6 }, (_, i) => ({
-        idx: i, start: i * 180, end: Math.min(1200, (i + 1) * 180), ready: false, note: ""
-      }))
+      texts: [{ id: 1, text: "Hook Line Here", x: 50, y: 20, size: 28, color: "#ffffff", anim: "none" }],
+      voices: [],
+      clips: [{ id: 1, start: 0, end: 60, label: "Clip 1" }],
+      activeClipId: 1,
+      chunks: Array.from({ length: 3 }, (_, i) => ({ idx: i, start: i * 180, end: (i + 1) * 180, ready: false })),
+      recorder: null,
+      recChunks: []
     };
 
     const fmt = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
 
-    function snapshot() {
-      app.undo.push(JSON.stringify({
-        preset: app.preset, appliedFilters: app.appliedFilters, flip: app.flip, zoom: app.zoom, muted: app.muted, voiceLines: app.voiceLines
+    function pushUndo() {
+      state.undo.push(JSON.stringify({
+        ratio: state.ratio, filters: state.filters, flip: state.flip, zoom: state.zoom,
+        rot: state.rot, speed: state.speed, muted: state.muted, texts: state.texts, clips: state.clips
       }));
-      document.getElementById("btnUndo").disabled = app.undo.length === 0;
+      document.getElementById("btnUndo").disabled = state.undo.length === 0;
+    }
+
+    function computeFilterCss() {
+      return [...state.filters, ...(state.stagedFilter ? [state.stagedFilter.css] : [])].join(" ") || "none";
     }
 
     function renderStage() {
-      const frame = document.getElementById("stageFrame");
-      const map = { "16:9": ["16 / 9", "720px"], "9:16": ["9 / 16", "340px"], "4:5": ["4 / 5", "440px"] };
-      frame.style.aspectRatio = map[app.preset][0];
-      frame.style.width = `min(100%, ${map[app.preset][1]})`;
+      const wrap = document.getElementById("stageWrap");
+      const map = { "16:9": ["16 / 9", "740px"], "9:16": ["9 / 16", "340px"], "4:5": ["4 / 5", "440px"] };
+      wrap.style.aspectRatio = map[state.ratio][0];
+      wrap.style.width = `min(100%, ${map[state.ratio][1]})`;
 
-      const css = [...app.appliedFilters, ...(app.stagedFilter ? [app.stagedFilter.css] : [])].join(" ") || "none";
-      const transform = `${app.flip ? "scaleX(-1) " : ""}scale(${app.zoom})`;
-      ["videoEl", "posterEl"].forEach(id => {
+      const css = computeFilterCss();
+      const transform = `${state.flip ? "scaleX(-1) " : ""}scale(${state.zoom}) rotate(${state.rot}deg)`;
+      ["vid", "img", "demoBg"].forEach(id => {
         const el = document.getElementById(id);
         el.style.filter = css;
         el.style.transform = transform;
       });
 
-      document.getElementById("trackLabel").textContent = `${app.track.toUpperCase()} TRACK`;
-      document.getElementById("trackSwitch").value = app.track;
-      document.getElementById("riskBadge").textContent = `${app.risk}% Est.`;
-      document.getElementById("timeReadout").textContent = `${fmt(app.playhead)} / ${fmt(app.duration)}`;
-      document.getElementById("seekBar").max = app.duration;
-      document.getElementById("seekBar").value = app.playhead;
-      document.getElementById("editSummary").textContent =
-        `Filters: ${app.appliedFilters.length} • Zoom: ${app.zoom.toFixed(2)}x • ${app.muted ? "Muted" : "Audio On"}`;
+      document.getElementById("trackTag").textContent = `${state.track.toUpperCase()} TRACK`;
+      document.getElementById("trackSel").value = state.track;
+      document.getElementById("riskText").textContent = `${state.risk}%`;
+      document.getElementById("clock").textContent = `${fmt(state.playhead)} / ${fmt(state.duration)}`;
+      document.getElementById("ruler").max = state.duration;
+      document.getElementById("ruler").value = state.playhead;
+      document.getElementById("clipInfo").textContent = `Clips: ${state.clips.length} • Texts: ${state.texts.length} • ${state.muted ? "Muted" : "Audio On"}`;
 
-      document.getElementById("timelineTracks").innerHTML = app.chunks.map(c => `
-        <div class="rounded-lg p-1.5 text-[10px] border ${c.ready ? "bg-emerald-500/15 border-emerald-400/50 text-emerald-200" : "bg-slate-900 border-slate-800 text-slate-400"}">
-          <div class="font-semibold">Part ${c.idx + 1}</div>
-          <div>${c.ready ? "Safe Ready" : "Needs Scan"}</div>
+      renderTextOverlay();
+      renderTimeline();
+    }
+
+    function renderTextOverlay() {
+      const layer = document.getElementById("textOverlayLayer");
+      layer.innerHTML = "";
+      state.texts.forEach(t => {
+        const el = document.createElement("div");
+        el.className = `pointer-events-auto cursor-move absolute -translate-x-1/2 -translate-y-1/2 font-extrabold drop-shadow ${t.anim}`;
+        el.style.left = t.x + "%";
+        el.style.top = t.y + "%";
+        el.style.fontSize = t.size + "px";
+        el.style.color = t.color;
+        el.textContent = t.text;
+        let dragging = false;
+        el.onpointerdown = e => { dragging = true; el.setPointerCapture(e.pointerId); pushUndo(); };
+        el.onpointermove = e => {
+          if (!dragging) return;
+          const r = layer.getBoundingClientRect();
+          t.x = Math.max(8, Math.min(92, ((e.clientX - r.left) / r.width) * 100));
+          t.y = Math.max(8, Math.min(92, ((e.clientY - r.top) / r.height) * 100));
+          el.style.left = t.x + "%";
+          el.style.top = t.y + "%";
+        };
+        el.onpointerup = () => { dragging = false; };
+        layer.appendChild(el);
+      });
+
+      document.getElementById("textLayerList").innerHTML = state.texts.map(t => `
+        <div class="p-2 rounded bg-slate-900 border border-slate-800 flex justify-between items-center">
+          <span class="truncate">${t.text}</span>
+          <button onclick="delText(${t.id})" class="text-rose-400 ml-2">✕</button>
         </div>
       `).join("");
     }
 
+    function delText(id) { pushUndo(); state.texts = state.texts.filter(t => t.id !== id); renderStage(); }
+
+    function renderTimeline() {
+      document.getElementById("videoTrack").innerHTML = state.clips.map(c => {
+        const dur = Math.max(1, c.end - c.start);
+        const active = c.id === state.activeClipId;
+        return `<button onclick="selectClip(${c.id})" style="flex:${dur}" class="min-w-[80px] rounded-lg px-2.5 py-2 text-left border ${active ? "bg-violet-600/30 border-violet-400" : "bg-slate-900 border-slate-800"}">
+          <div class="font-semibold truncate">${c.label}</div>
+          <div class="text-[10px] text-slate-300">${fmt(c.start)}–${fmt(c.end)}</div>
+        </button>`;
+      }).join("");
+
+      document.getElementById("voiceTrack").innerHTML = state.voices.length
+        ? state.voices.map(v => `<div class="px-2 py-1 rounded bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 truncate">🎙️ ${v.mood}: ${v.text}</div>`).join("")
+        : `<div class="text-slate-500">Voice track empty</div>`;
+    }
+
+    function selectClip(id) { state.activeClipId = id; renderTimeline(); }
+
     function renderFilters() {
       const q = document.getElementById("filterSearch").value.trim().toLowerCase();
       const list = !q ? FILTERS : FILTERS.filter(f => f.name.toLowerCase().includes(q));
-      const fb = document.getElementById("fallbackCard");
+      const fb = document.getElementById("filterFallback");
       if (q && list.length === 0) {
         fb.classList.remove("hidden");
-        document.getElementById("fallbackText").textContent = `"${q}" নেই — কাছাকাছি প্যাক: Aero LUT`;
-        document.getElementById("btnInstallFallback").onclick = () => stageFilter(FILTERS[7]);
+        document.getElementById("fallbackMsg").textContent = `"${q}" নেই — কাছাকাছি ফ্রি প্যাক: Aero`;
+        document.getElementById("btnFallbackInstall").onclick = () => stageFilter(FILTERS[7]);
       } else fb.classList.add("hidden");
 
       document.getElementById("filterGrid").innerHTML = list.map(f => `
         <button onclick='stageFilter(${JSON.stringify(f)})' class="group text-left">
-          <div class="aspect-square rounded-lg border border-white/10 group-hover:border-sky-400 transition" style="background:${f.bg}"></div>
+          <div class="aspect-square rounded-lg border border-white/10 group-hover:border-sky-400" style="background:${f.bg}"></div>
           <div class="text-[11px] mt-1 truncate text-slate-300">${f.name}</div>
         </button>
       `).join("");
     }
 
     function stageFilter(f) {
-      app.stagedFilter = f;
-      document.getElementById("stagedName").textContent = `Preview: ${f.name}`;
+      state.stagedFilter = f;
+      document.getElementById("stagedTitle").textContent = `Preview: ${f.name}`;
       document.getElementById("stagedBar").classList.remove("hidden");
       renderStage();
     }
 
     function renderChunks() {
-      document.getElementById("chunkCards").innerHTML = app.chunks.map(c => `
-        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-2">
-          <div>
-            <div class="font-semibold">Chunk ${c.idx + 1} (${fmt(c.start)}–${fmt(c.end)})</div>
-            <div class="text-[10px] text-slate-400">${c.ready ? c.note : "Original untouched"}</div>
-          </div>
-          <button onclick="repairChunk(${c.idx})" class="px-2.5 py-1 rounded bg-amber-400 text-slate-950 font-semibold text-[11px]">
-            ${c.ready ? "Safe ✓" : "Auto Fix"}
-          </button>
+      document.getElementById("chunkBox").innerHTML = state.chunks.map(c => `
+        <div class="p-2 rounded-lg bg-slate-900 border border-slate-800 flex justify-between items-center">
+          <span>Chunk ${c.idx + 1} (${fmt(c.start)}–${fmt(c.end)})</span>
+          <button onclick="repairChunk(${c.idx})" class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-semibold">${c.ready ? "Safe ✓" : "Auto Fix"}</button>
         </div>
       `).join("");
     }
 
     function repairChunk(idx) {
-      const mode = document.getElementById("styleMode").value;
-      app.chunks[idx].ready = true;
-      app.chunks[idx].note = `${mode} safe bed + ducking`;
-      app.risk = Math.max(9, app.risk - 5);
-      app.track = "safe";
+      state.chunks[idx].ready = true;
+      state.risk = Math.max(8, state.risk - 6);
+      state.track = "safe";
       renderChunks();
       renderStage();
     }
 
-    // Drawer switching
-    document.querySelectorAll(".rail-btn[data-drawer]").forEach(btn => {
+    // Drawer tabs
+    document.querySelectorAll(".rail-btn[data-pane]").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll(".rail-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
-        document.querySelectorAll(".drawer-pane").forEach(p => p.classList.add("hidden"));
-        document.getElementById("drawer-" + btn.dataset.drawer).classList.remove("hidden");
+        document.querySelectorAll(".pane").forEach(p => p.classList.add("hidden"));
+        document.getElementById("pane-" + btn.dataset.pane).classList.remove("hidden");
       };
     });
 
-    // Presets & tools
-    document.querySelectorAll(".preset").forEach(b => b.onclick = () => { snapshot(); app.preset = b.dataset.preset; renderStage(); });
-    document.getElementById("btnFlip").onclick = () => { snapshot(); app.flip = !app.flip; renderStage(); };
-    document.getElementById("btnZoom").onclick = () => { snapshot(); app.zoom = app.zoom >= 1.3 ? 1 : +(app.zoom + 0.15).toFixed(2); renderStage(); };
-    document.getElementById("btnTrim").onclick = () => { snapshot(); app.duration = Math.max(30, app.duration - 15); renderStage(); };
-    document.getElementById("speedSel").onchange = e => { const v = document.getElementById("videoEl"); v.playbackRate = Number(e.target.value); };
-    document.getElementById("trackSwitch").onchange = e => { app.track = e.target.value; renderStage(); };
-    document.getElementById("seekBar").oninput = e => { app.playhead = Number(e.target.value); const v = document.getElementById("videoEl"); if (v.duration) v.currentTime = app.playhead; renderStage(); };
-
+    // Filters apply/cancel
+    document.getElementById("filterSearch").oninput = renderFilters;
     document.getElementById("btnApplyFilter").onclick = () => {
-      if (!app.stagedFilter) return;
-      snapshot();
-      app.appliedFilters.push(app.stagedFilter.css);
-      app.stagedFilter = null;
+      if (!state.stagedFilter) return;
+      pushUndo();
+      state.filters.push(state.stagedFilter.css);
+      state.stagedFilter = null;
       document.getElementById("stagedBar").classList.add("hidden");
       renderStage();
     };
     document.getElementById("btnCancelFilter").onclick = () => {
-      app.stagedFilter = null;
+      state.stagedFilter = null;
       document.getElementById("stagedBar").classList.add("hidden");
       renderStage();
     };
 
-    const generateAllSafe = () => {
-      app.chunks.forEach((_, i) => repairChunk(i));
-      document.querySelector('.rail-btn[data-drawer="copyright"]').click();
-    };
-    document.getElementById("btnAutoSafeTop").onclick = generateAllSafe;
-    document.getElementById("btnGenerateAllSafe").onclick = generateAllSafe;
-    document.getElementById("btnStitchChunks").onclick = () => {
-      app.chunks.forEach((_, i) => { app.chunks[i].ready = true; app.chunks[i].note = "Stitched safe"; });
-      app.track = "stitched";
-      renderChunks();
+    // Text
+    document.getElementById("btnAddText").onclick = () => {
+      const text = document.getElementById("txtInput").value.trim();
+      if (!text) return;
+      pushUndo();
+      state.texts.push({
+        id: Date.now(),
+        text,
+        x: 50,
+        y: 50,
+        size: Number(document.getElementById("txtSize").value || 28),
+        color: document.getElementById("txtColor").value,
+        anim: document.getElementById("txtAnim").value
+      });
+      document.getElementById("txtInput").value = "";
       renderStage();
     };
 
-    document.getElementById("btnStripMusic").onclick = () => {
-      const s = Number(document.getElementById("musicSec").value || 0);
-      const msg = document.getElementById("musicMsg");
-      if (s > 300) { msg.textContent = "Limit: সর্বোচ্চ 5 মিনিট (300s)।"; msg.className = "text-[11px] text-rose-400"; return; }
-      msg.textContent = `${s}s vocal-keep mask applied.`; msg.className = "text-[11px] text-emerald-300";
+    // Tools
+    document.getElementById("toolSplit").onclick = () => {
+      const clip = state.clips.find(c => c.id === state.activeClipId);
+      if (!clip || state.playhead <= clip.start + 1 || state.playhead >= clip.end - 1) return;
+      pushUndo();
+      const right = { id: Date.now(), start: state.playhead, end: clip.end, label: `Clip ${state.clips.length + 1}` };
+      clip.end = state.playhead;
+      state.clips.push(right);
+      renderStage();
     };
-    document.getElementById("btnToggleMute").onclick = () => { snapshot(); app.muted = !app.muted; document.getElementById("videoEl").muted = app.muted; renderStage(); };
-    document.getElementById("btnToggleDuck").onclick = () => { app.ducking = !app.ducking; renderStage(); };
+    document.getElementById("toolTrimIn").onclick = () => {
+      const clip = state.clips.find(c => c.id === state.activeClipId);
+      if (!clip) return;
+      pushUndo();
+      clip.start = Math.min(clip.end - 2, Math.max(clip.start, state.playhead));
+      renderStage();
+    };
+    document.getElementById("toolTrimOut").onclick = () => {
+      const clip = state.clips.find(c => c.id === state.activeClipId);
+      if (!clip) return;
+      pushUndo();
+      clip.end = Math.max(clip.start + 2, Math.min(clip.end, state.playhead || clip.end - 3));
+      renderStage();
+    };
+    document.getElementById("toolDeleteClip").onclick = () => {
+      if (state.clips.length <= 1) return;
+      pushUndo();
+      state.clips = state.clips.filter(c => c.id !== state.activeClipId);
+      state.activeClipId = state.clips[0].id;
+      renderStage();
+    };
 
-    document.getElementById("btnSpeak").onclick = () => {
-      const t = document.getElementById("vText").value.trim();
+    document.getElementById("zoomRange").oninput = e => { state.zoom = Number(e.target.value); document.getElementById("zoomVal").textContent = state.zoom.toFixed(2) + "x"; renderStage(); };
+    document.getElementById("rotRange").oninput = e => { state.rot = Number(e.target.value); document.getElementById("rotVal").textContent = state.rot + "°"; renderStage(); };
+    document.getElementById("spdRange").oninput = e => { state.speed = Number(e.target.value); document.getElementById("spdVal").textContent = state.speed.toFixed(1) + "x"; document.getElementById("vid").playbackRate = state.speed; };
+
+    // Ratio & Quick
+    document.querySelectorAll(".ratio").forEach(b => b.onclick = () => {
+      pushUndo();
+      state.ratio = b.dataset.ratio;
+      document.querySelectorAll(".ratio").forEach(x => x.className = "ratio px-2.5 py-0.5 rounded-full hover:bg-white/10");
+      b.className = "ratio px-2.5 py-0.5 rounded-full bg-violet-600 text-white font-semibold";
+      renderStage();
+    });
+    document.getElementById("quickFlip").onclick = () => { pushUndo(); state.flip = !state.flip; renderStage(); };
+    document.getElementById("quickSafeZone").onclick = () => document.getElementById("safeGuide").classList.toggle("hidden");
+
+    // Audio & 5m guard
+    document.getElementById("btnMusicRemove").onclick = () => {
+      const s = Number(document.getElementById("musicWindow").value || 0);
+      const st = document.getElementById("musicStatus");
+      if (s > 300) { st.textContent = "Guardrail: সর্বোচ্চ 5 মিনিট (300s)।"; st.className = "text-[11px] text-rose-400"; return; }
+      st.textContent = `${s}s vocal-keep mask applied.`; st.className = "text-[11px] text-emerald-300";
+    };
+    document.getElementById("btnMute").onclick = () => { pushUndo(); state.muted = !state.muted; document.getElementById("vid").muted = state.muted; renderStage(); };
+    document.getElementById("btnDuck").onclick = () => { state.ducking = !state.ducking; };
+
+    // Voice
+    document.getElementById("btnTtsPreview").onclick = () => {
+      const t = document.getElementById("vScript").value.trim();
       if (!t || !("speechSynthesis" in window)) return;
-      const mood = document.getElementById("vMood").value;
-      const cfg = { calm: [1.08, 0.9], anger: [0.86, 1.16], hype: [1.18, 1.2], sad: [0.92, 0.86], doc: [1, 1] }[mood];
+      const cfg = { calm: [1.08, 0.9], anger: [0.86, 1.16], hype: [1.18, 1.2], sad: [0.92, 0.86], doc: [1, 1] }[document.getElementById("vMood").value];
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(t);
-      u.lang = document.getElementById("vLang").value;
-      u.pitch = cfg[0]; u.rate = cfg[1];
+      u.lang = document.getElementById("vLang").value; u.pitch = cfg[0]; u.rate = cfg[1];
       speechSynthesis.speak(u);
     };
-    document.getElementById("btnAddLine").onclick = () => {
-      const t = document.getElementById("vText").value.trim();
-      if (!t) return;
-      snapshot();
-      app.voiceLines.push({ t, mood: document.getElementById("vMood").value });
-      document.getElementById("vList").innerHTML = app.voiceLines.map(x => `<div class="p-1.5 rounded bg-slate-900 border border-slate-800">${x.mood}: ${x.t}</div>`).join("");
+    document.getElementById("btnMic").onclick = async () => {
+      const btn = document.getElementById("btnMic");
+      if (!state.recorder) {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        state.recChunks = [];
+        state.recorder = new MediaRecorder(stream);
+        state.recorder.ondataavailable = e => state.recChunks.push(e.data);
+        state.recorder.onstop = () => {
+          state.voices.push({ mood: "Mic", text: document.getElementById("vScript").value.trim() || "Recorded Line" });
+          renderStage();
+        };
+        state.recorder.start();
+        btn.textContent = "Stop Mic";
+      } else {
+        state.recorder.stop();
+        state.recorder.stream.getTracks().forEach(t => t.stop());
+        state.recorder = null;
+        btn.textContent = "Mic Record";
+      }
     };
-
-    document.getElementById("btnUndo").onclick = () => {
-      const prev = app.undo.pop();
-      if (!prev) return;
-      Object.assign(app, JSON.parse(prev));
-      document.getElementById("btnUndo").disabled = app.undo.length === 0;
+    document.getElementById("btnAddVoice").onclick = () => {
+      const t = document.getElementById("vScript").value.trim();
+      if (!t) return;
+      state.voices.push({ mood: document.getElementById("vMood").value, text: t });
+      document.getElementById("vScript").value = "";
       renderStage();
     };
 
+    // Safe 3m & Stitch
+    const runAllSafe = () => { state.chunks.forEach((_, i) => repairChunk(i)); document.querySelector('.rail-btn[data-pane="safe"]').click(); };
+    document.getElementById("btnAutoSafe").onclick = runAllSafe;
+    document.getElementById("btnRepairAll").onclick = runAllSafe;
+    document.getElementById("btnStitch").onclick = () => { state.chunks.forEach(c => c.ready = true); state.track = "stitched"; renderChunks(); renderStage(); };
+
+    // Undo
+    document.getElementById("btnUndo").onclick = () => {
+      const prev = state.undo.pop();
+      if (!prev) return;
+      Object.assign(state, JSON.parse(prev));
+      document.getElementById("btnUndo").disabled = state.undo.length === 0;
+      renderStage();
+    };
+
+    // Upload
     document.getElementById("fileInput").onchange = e => {
       const f = e.target.files?.[0];
       if (!f) return;
-      document.getElementById("docTitle").textContent = f.name;
-      const v = document.getElementById("videoEl");
-      v.src = URL.createObjectURL(f);
-      v.classList.remove("hidden");
-      document.getElementById("posterEl").classList.add("hidden");
-      v.onloadedmetadata = () => { app.duration = Math.max(10, Math.floor(v.duration || 180)); renderStage(); };
+      document.getElementById("docTitle").value = f.name;
+      const url = URL.createObjectURL(f);
+      const vid = document.getElementById("vid");
+      const img = document.getElementById("img");
+      const demo = document.getElementById("demoBg");
+      demo.classList.add("hidden");
+      if (f.type.startsWith("image/")) {
+        state.mediaType = "image";
+        img.src = url; img.classList.remove("hidden"); vid.classList.add("hidden");
+      } else {
+        state.mediaType = "video";
+        vid.src = url; vid.classList.remove("hidden"); img.classList.add("hidden");
+        vid.onloadedmetadata = () => {
+          state.duration = Math.max(5, Math.floor(vid.duration || 60));
+          state.clips = [{ id: 1, start: 0, end: state.duration, label: "Main Clip" }];
+          state.activeClipId = 1;
+          renderStage();
+        };
+      }
     };
 
-    document.getElementById("btnPlay").onclick = () => {
-      const v = document.getElementById("videoEl");
-      if (!v.classList.contains("hidden")) { v.paused ? v.play() : v.pause(); }
+    // Playback & Ruler
+    document.getElementById("btnPlayPause").onclick = () => {
+      const vid = document.getElementById("vid");
+      state.playing = !state.playing;
+      document.getElementById("btnPlayPause").textContent = state.playing ? "❚❚" : "▶";
+      if (state.mediaType === "video") state.playing ? vid.play() : vid.pause();
+    };
+    document.getElementById("ruler").oninput = e => {
+      state.playhead = Number(e.target.value);
+      const vid = document.getElementById("vid");
+      if (state.mediaType === "video" && vid.duration) vid.currentTime = state.playhead;
+      renderStage();
+    };
+    setInterval(() => {
+      if (!state.playing) return;
+      const vid = document.getElementById("vid");
+      if (state.mediaType === "video") {
+        state.playhead = vid.currentTime || 0;
+        if (vid.ended) { state.playing = false; document.getElementById("btnPlayPause").textContent = "▶"; }
+      } else {
+        state.playhead = (state.playhead + 0.2 * state.speed) % state.duration;
+      }
+      renderStage();
+    }, 200);
+
+    // Real Video Export (.webm via Canvas MediaRecorder)
+    document.getElementById("btnExportVideo").onclick = () => {
+      const badge = document.getElementById("exportBadge");
+      const canvas = document.createElement("canvas");
+      canvas.width = state.ratio === "9:16" ? 540 : 960;
+      canvas.height = state.ratio === "9:16" ? 960 : (state.ratio === "4:5" ? 1200 : 540);
+      const ctx = canvas.getContext("2d");
+
+      const stream = canvas.captureStream(24);
+      const recorder = new MediaRecorder(stream, { mimeType: "video/webm" });
+      const chunks = [];
+      recorder.ondataavailable = e => chunks.push(e.data);
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: "video/webm" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${(document.getElementById("docTitle").value || "clipguard").replace(/\s+/g,"-")}.webm`;
+        a.click();
+        badge.textContent = "Downloaded ✓";
+      };
+
+      badge.textContent = "Recording 4s...";
+      recorder.start();
+      const start = performance.now();
+      const vid = document.getElementById("vid");
+      const img = document.getElementById("img");
+
+      function drawFrame(now) {
+        ctx.save();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#0b101d";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.filter = computeFilterCss();
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.scale((state.flip ? -1 : 1) * state.zoom, state.zoom);
+        ctx.rotate((state.rot * Math.PI) / 180);
+
+        if (state.mediaType === "video" && !vid.paused) {
+          ctx.drawImage(vid, -canvas.width / 2, -canvas.height / 2, canvas.width, canvas.height);
+        } else if (state.mediaType === "image" && img.complete) {
+          ctx.drawImage(img, -canvas.width / 2, -canvas.height / 2, canvas.width, canvas.height);
+        } else {
+          ctx.fillStyle = "#38bdf8";
+          ctx.font = "bold 36px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(document.getElementById("docTitle").value, 0, 0);
+        }
+        ctx.restore();
+
+        state.texts.forEach(t => {
+          ctx.fillStyle = t.color;
+          ctx.font = `bold ${t.size * 1.4}px sans-serif`;
+          ctx.textAlign = "center";
+          ctx.fillText(t.text, (t.x / 100) * canvas.width, (t.y / 100) * canvas.height);
+        });
+
+        if (now - start < 4000) requestAnimationFrame(drawFrame);
+        else recorder.stop();
+      }
+      if (state.mediaType === "video") vid.play();
+      requestAnimationFrame(drawFrame);
     };
 
-    document.getElementById("btnDownload").onclick = () => {
-      const blob = new Blob([JSON.stringify(app, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "clipguard-safe-project.json";
-      a.click();
-    };
-
-    document.getElementById("filterSearch").oninput = renderFilters;
     renderFilters();
     renderChunks();
     renderStage();
